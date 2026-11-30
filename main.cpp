@@ -218,9 +218,9 @@ int main()
                         cin.ignore(numeric_limits<streamsize>::max(), '\n');
                         throw invalid_argument("Invalid amount entered.");
                     }
-                    if (amount <= 0.0)
+                    if (amount < 1000.0)
                     {
-                        throw invalid_argument("Deposit amount must be greater than zero.");
+                        throw invalid_argument("Deposit amount must be at least $1000.");
                     }
 
                     if (accountType == 1)
@@ -264,9 +264,9 @@ int main()
                         cin.ignore(numeric_limits<streamsize>::max(), '\n');
                         throw invalid_argument("Invalid amount entered.");
                     }
-                    if (amount <= 0.0)
+                    if (amount < 1000.0)
                     {
-                        throw invalid_argument("Withdrawal amount must be greater than zero.");
+                        throw invalid_argument("Withdrawal amount must be at least $1000.");
                     }
 
                     if (accountType == 1)

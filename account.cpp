@@ -89,9 +89,9 @@ std::string Account::report() const
 
 bool Account::deposit(double amount)
 {
-    if (amount <= 0.0)
+    if (amount < 1000.0)
     {
-        throw std::invalid_argument("Deposit amount must be greater than zero.");
+        throw std::invalid_argument("Deposit amount must be at least $1000.");
     }
 
     balance += amount;
@@ -101,9 +101,9 @@ bool Account::deposit(double amount)
 
 bool Account::withdraw(double amount)
 {
-    if (amount <= 0.0)
+    if (amount < 1000.0)
     {
-        throw std::invalid_argument("Withdrawal amount must be greater than zero.");
+        throw std::invalid_argument("Withdrawal amount must be at least $1000.");
     }
     if (amount > balance)
     {
@@ -140,9 +140,9 @@ ChequingAccount::ChequingAccount(double init_balance, double fee)
 
 bool ChequingAccount::withdraw(double amount)
 {
-    if (amount <= 0.0)
+    if (amount < 1000.0)
     {
-        throw std::invalid_argument("Withdrawal amount must be greater than zero.");
+        throw std::invalid_argument("Withdrawal amount must be at least $1000.");
     }
 
     double totalRequired = amount + transactionFee;
