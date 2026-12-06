@@ -129,6 +129,19 @@ double SavingsAccount::calcInterest() const
     return getBalance() * static_cast<double>(interestRate);
 }
 
+bool SavingsAccount::applyInterest()
+{
+    double interest = calcInterest();
+    if (interest <= 0.0)
+    {
+        return false;
+    }
+
+    balance += interest;
+    addTransaction(Transaction(interest, "Interest Earned"));
+    return true;
+}
+
 ChequingAccount::ChequingAccount(double init_balance, double fee)
     : Account(init_balance), transactionFee(fee)
 {

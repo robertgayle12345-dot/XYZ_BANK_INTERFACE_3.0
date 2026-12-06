@@ -1,0 +1,17 @@
+XYZ BANK TRANSACTION REPORT
+===========================
+
+SAVINGS ACCOUNT
+---------------
+Transaction History
+1. Deposit: $23000.00
+2. Interest Earned: $1275.00
+3. Withdrawal: $5220.00
+4. Withdrawal: $21555.00
+5. Balance Query: $0.00
+Current Balance: $0.00
+
+CHEQUING ACCOUNT
+----------------
+Transaction History
+No transactions recorded.

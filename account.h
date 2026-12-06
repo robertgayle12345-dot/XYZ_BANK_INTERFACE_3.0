@@ -66,16 +66,15 @@ public:
 class SavingsAccount : public Account
 {
 private:
-
     float interestRate;
 
 public:
-
     // Constructor
     SavingsAccount(double init_balance, float rate);
 
-    // Calculate Interest
+    // Calculate and Apply Interest
     double calcInterest() const;
+    bool applyInterest();
 };
 
 // ==========================================
@@ -85,11 +84,9 @@ public:
 class ChequingAccount : public Account
 {
 private:
-
     double transactionFee;
 
 public:
-
     // Constructor
     ChequingAccount(double init_balance, double fee);
 

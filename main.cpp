@@ -1,4 +1,3 @@
-
 #include <iostream>
 #include <iomanip>
 #include <limits>
@@ -66,10 +65,17 @@ void saveTransactionReports(const SavingsAccount& savings,
 // DISPLAY ATM MENU
 // ==========================================
 
-void displayMenu()
+void displayMenu(const Account* activeAccount,
+                 const SavingsAccount& savings,
+                 const ChequingAccount& chequing)
 {
+    string accountLabel = (activeAccount == &savings)
+        ? "Savings Account"
+        : (activeAccount == &chequing ? "Chequing Account" : "None");
+
     cout << "\n============================================\n";
     cout << "             XYZ BANK ATM SYSTEM            \n";
+    cout << " Active Account: " << accountLabel << "\n";
     cout << "============================================\n";
     cout << " 1. Check Account Balance\n";
     cout << " 2. Deposit Money\n";
@@ -109,17 +115,50 @@ int main()
 
     // Create Account Objects
     SavingsAccount mySavings(2500.00, 0.05);
-
     ChequingAccount myChequing(1500.00, 2.50);
 
+    // Select Account Type Once Before Entering Menu
+    Account* activeAccount = nullptr;
+    int accountType = 0;
+
+    while (true)
+    {
+        cout << "\nSelect Account Type:\n";
+        cout << "1. Savings Account\n";
+        cout << "2. Chequing Account\n";
+        cout << "Enter choice (1-2): ";
+
+        if (!(cin >> accountType))
+        {
+            cout << "Invalid input. Please enter 1 or 2.\n";
+            cin.clear();
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            continue;
+        }
+
+        if (accountType == 1)
+        {
+            activeAccount = &mySavings;
+            cout << "\nSavings Account selected.\n";
+            break;
+        }
+        if (accountType == 2)
+        {
+            activeAccount = &myChequing;
+            cout << "\nChequing Account selected.\n";
+            break;
+        }
+
+        cout << "Invalid account type selected.\n";
+    }
+
     int choice;
-    int accountType;
     double amount;
 
     // ATM Menu Loop
     while (true)
     {
-        displayMenu();
+        displayMenu(activeAccount, mySavings, myChequing);
 
         if (!(cin >> choice))
         {
@@ -145,32 +184,6 @@ int main()
             continue;
         }
 
-        // Select Account Type
-        if (choice >= 1 && choice <= 3)
-        {
-            cout << "\nSelect Account Type:\n";
-            cout << "1. Savings Account\n";
-            cout << "2. Chequing Account\n";
-            cout << "Enter choice (1-2): ";
-
-            if (!(cin >> accountType))
-            {
-                cout << "Invalid account selection.\n";
-
-                cin.clear();
-                cin.ignore(numeric_limits<streamsize>::max(), '\n');
-
-                continue;
-            }
-
-            if (accountType != 1 && accountType != 2)
-            {
-                cout << "Invalid account type selected.\n";
-                pauseAndContinue();
-                continue;
-            }
-        }
-
         switch (choice)
         {
             // ==================================
@@ -180,20 +193,10 @@ int main()
             case 1:
                 try
                 {
-                    if (accountType == 1)
-                    {
-                        double balance = mySavings.getBalance();
-                        mySavings.addTransaction(Transaction(balance, "Balance Query"));
-                        cout << "\nSavings Account Balance: $"
-                             << balance << endl;
-                    }
-                    else
-                    {
-                        double balance = myChequing.getBalance();
-                        myChequing.addTransaction(Transaction(balance, "Balance Query"));
-                        cout << "\nChequing Account Balance: $"
-                             << balance << endl;
-                    }
+                    double balance = activeAccount->getBalance();
+                    activeAccount->addTransaction(Transaction(balance, "Balance Query"));
+                    cout << "\nCurrent Account Balance: $"
+                         << balance << endl;
                 }
                 catch (const exception& error)
                 {
@@ -218,29 +221,13 @@ int main()
                         cin.ignore(numeric_limits<streamsize>::max(), '\n');
                         throw invalid_argument("Invalid amount entered.");
                     }
-                    if (amount < 1000.0)
-                    {
-                        throw invalid_argument("Deposit amount must be at least $1000.");
-                    }
 
-                    if (accountType == 1)
+                    if (!activeAccount->deposit(amount))
                     {
-                        if (!mySavings.deposit(amount))
-                        {
-                            throw runtime_error("Deposit could not be completed.");
-                        }
-                        cout << "Updated Savings Balance: $"
-                             << mySavings.getBalance() << endl;
+                        throw runtime_error("Deposit could not be completed.");
                     }
-                    else
-                    {
-                        if (!myChequing.deposit(amount))
-                        {
-                            throw runtime_error("Deposit could not be completed.");
-                        }
-                        cout << "Updated Chequing Balance: $"
-                             << myChequing.getBalance() << endl;
-                    }
+                    cout << "Updated Balance: $"
+                         << activeAccount->getBalance() << endl;
                 }
                 catch (const exception& error)
                 {
@@ -264,29 +251,13 @@ int main()
                         cin.ignore(numeric_limits<streamsize>::max(), '\n');
                         throw invalid_argument("Invalid amount entered.");
                     }
-                    if (amount < 1000.0)
-                    {
-                        throw invalid_argument("Withdrawal amount must be at least $1000.");
-                    }
 
-                    if (accountType == 1)
+                    if (!activeAccount->withdraw(amount))
                     {
-                        if (!mySavings.withdraw(amount))
-                        {
-                            throw runtime_error("Insufficient savings funds.");
-                        }
-                        cout << "Updated Savings Balance: $"
-                             << mySavings.getBalance() << endl;
+                        throw runtime_error("Insufficient funds or invalid withdrawal.");
                     }
-                    else
-                    {
-                        if (!myChequing.withdraw(amount))
-                        {
-                            throw runtime_error("Insufficient chequing funds or invalid withdrawal.");
-                        }
-                        cout << "Updated Chequing Balance: $"
-                             << myChequing.getBalance() << endl;
-                    }
+                    cout << "Updated Balance: $"
+                         << activeAccount->getBalance() << endl;
                 }
                 catch (const exception& error)
                 {
@@ -304,18 +275,22 @@ int main()
             {
                 try
                 {
+                    if (activeAccount != &mySavings)
+                    {
+                        cout << "\nInterest calculation is only available for Savings Account.\n";
+                        pauseAndContinue();
+                        break;
+                    }
+
                     cout << "\n--- SAVINGS ACCOUNT INTEREST ---\n";
 
                     double interest = mySavings.calcInterest();
-                    cout << "Interest Earned: $" << interest << endl;
-
-                    if (!mySavings.deposit(interest))
+                    if (!mySavings.applyInterest())
                     {
-                        throw runtime_error("Interest could not be deposited.");
+                        throw runtime_error("No interest earned to apply.");
                     }
-                    mySavings.addTransaction(
-                        Transaction(interest, "Interest Earned"));
 
+                    cout << "Interest Earned: $" << interest << endl;
                     cout << "New Savings Balance: $"
                          << mySavings.getBalance() << endl;
                 }
@@ -327,6 +302,10 @@ int main()
                 pauseAndContinue();
                 break;
             }
+
+            // ==================================
+            // OPTION 5: VIEW & SAVE REPORTS
+            // ==================================
 
             case 5:
             {
@@ -340,7 +319,6 @@ int main()
             }
 
             default:
-
                 cout << "Invalid selection.\n";
                 pauseAndContinue();
         }
