@@ -3,7 +3,6 @@
 #define ACCOUNT_H
 
 #include <stdexcept>
-#include <sstream>
 #include <string>
 #include <vector>
 
@@ -18,10 +17,15 @@ private:
     std::string type;
 
 public:
-    Transaction(double transactionAmount, const std::string& transactionType);
+    // Parameterized constructor
+    Transaction(double transactionAmount,
+                const std::string& transactionType);
 
+    // Accessor functions
     double getAmount() const;
     std::string getType() const;
+
+    // Build transaction report
     std::string report() const;
 };
 
@@ -35,13 +39,14 @@ protected:
     double balance;
 
 private:
+    // Stores all account transactions
     std::vector<Transaction> log;
 
 public:
     // Constructor
     explicit Account(double initialBalance = 0.0);
 
-    // Virtual Destructor
+    // Virtual destructor
     virtual ~Account() = default;
 
     // Add and report transactions
@@ -50,12 +55,10 @@ public:
 
     // Set and Get Balance
     void setBalance(double b);
-
     double getBalance() const;
 
     // Deposit and Withdraw Functions
     virtual bool deposit(double amount);
-
     virtual bool withdraw(double amount);
 };
 
